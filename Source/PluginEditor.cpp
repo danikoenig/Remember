@@ -137,7 +137,7 @@ RememberEditor::RememberEditor (RememberProcessor& p)
 
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) designW / (double) designH);
-    setResizeLimits (640, (int) (640.0f * designH / designW), 1700, (int) (1700.0f * designH / designW));
+    setResizeLimits (800, (int) (800.0f * designH / designW), 2600, (int) (2600.0f * designH / designW));
     setSize ((int) designW, (int) designH);
 
     if (S().hasClip()) clipView.refresh (true);
@@ -908,17 +908,17 @@ void RememberEditor::resized()
     snapBtn.setBounds (R (174, 80, 130, 40));
     holdBtn.setBounds (R (312, 80, 86, 40));
     liveBtn.setBounds (R (406, 80, 86, 40));
-    bar1.setBounds  (R (592, 80, 52, 40));
-    bar2.setBounds  (R (650, 80, 52, 40));
-    bar4.setBounds  (R (708, 80, 52, 40));
-    bar8.setBounds  (R (766, 80, 52, 40));
-    bar16.setBounds (R (824, 80, 52, 40));
-    fitBtn.setBounds (R (892, 80, 72, 40));
+    bar1.setBounds  (R (912, 80, 52, 40));
+    bar2.setBounds  (R (970, 80, 52, 40));
+    bar4.setBounds  (R (1028, 80, 52, 40));
+    bar8.setBounds  (R (1086, 80, 52, 40));
+    bar16.setBounds (R (1144, 80, 52, 40));
+    fitBtn.setBounds (R (1212, 80, 72, 40));
 
     // Spalten rechts (SAVE / DRAG WAV / FOLDER) liegen in allen Zeilen uebereinander
-    view.setBounds (R (16, 130, 948, 214));
+    view.setBounds (R (16, 130, 1268, 214));
     // Raster: 10 gleich breite Spalten. Alle Reihen (Verlauf, Werkzeuge, Wiedergabe) richten sich danach aus
-    const float gap = 6.0f, cw = (948.0f - gap * 9.0f) / 10.0f;
+    const float gap = 6.0f, cw = (1268.0f - gap * 9.0f) / 10.0f;
     auto colX = [&] (int i) { return 16.0f + (float) i * (cw + gap); };
     auto span = [&] (int n) { return cw * (float) n + gap * (float) (n - 1); };
 
@@ -930,7 +930,7 @@ void RememberEditor::resized()
         Button* order[] { &importBtn, &toEditorBtn, &trimBtn, &fadeInBtn, &fadeOutBtn, &normBtn, &reverseBtn, &wrapBtn, &undoBtn, &redoBtn };
         for (int i = 0; i < 10; ++i) order[i]->setBounds (R (colX (i), 400, cw, 40));
     }
-    clipView.setBounds (R (16, 448, 948, 196));
+    clipView.setBounds (R (16, 448, 1268, 196));
 
     // Unter dem Editor: PLAY, LOOP, CLEAR | Name, Tonart, +LOOP | SAVE, DRAG WAV
     playBtn.setBounds (R (colX (0), 652, cw, 40));
@@ -942,7 +942,7 @@ void RememberEditor::resized()
     keyBtn.setBounds (R (colX (7), 652, cw, 40));
     saveClipBtn.setBounds (R (colX (8), 652, cw, 40));
     dragClipBtn.setBounds (R (colX (9), 652, cw, 40));
-    menuBtn.setBounds (R (916, 14, 48, 40));
+    menuBtn.setBounds (R (1236, 14, 48, 40));
 
     const auto f = Font (rememberFont (14.0f * scale));
     projectEd.setFont (f);
@@ -988,16 +988,16 @@ void RememberEditor::paint (Graphics& g)
     // Beschriftung "BARS" vor den Taktknoepfen
     g.setColour (T.textDim);
     g.setFont (Font (rememberFont (12.0f * scale, true)));
-    g.drawText ("SELECT BARS", R (492, 80, 100, 40), Justification::centred);
+    g.drawText ("SELECT BARS", R (812, 80, 100, 40), Justification::centred);
 
 
     if (dropping)
     {
         g.setColour (T.accent.withAlpha (0.12f));
-        g.fillRoundedRectangle (R (16, 448, 948, 196).toFloat(), T.radius);
+        g.fillRoundedRectangle (R (16, 448, 1268, 196).toFloat(), T.radius);
         g.setColour (T.accent);
         g.setFont (Font (rememberFont (16.0f * scale, true)));
-        g.drawText ("Drop to load into the editor", R (16, 448, 948, 196), Justification::centred);
+        g.drawText ("Drop to load into the editor", R (16, 448, 1268, 196), Justification::centred);
     }
 
     // Info rechts neben dem Ordner
@@ -1010,7 +1010,7 @@ void RememberEditor::paint (Graphics& g)
     {
         g.setColour (T.accent);
         g.setFont (Font (rememberFont (12.5f * scale)));
-        g.drawText (statusText, R (16, 700, 948, 22), Justification::centredLeft, true);
+        g.drawText (statusText, R (16, 700, 1268, 22), Justification::centredLeft, true);
     }
     else
     {
@@ -1019,7 +1019,7 @@ void RememberEditor::paint (Graphics& g)
         g.drawText (hintEditor
             ? String::fromUTF8 ("EDITOR:  click = marker (play and paste position)   \xc2\xb7   drag = select   \xc2\xb7   double-click = bar   \xc2\xb7   right click = copy, cut, paste   \xc2\xb7   Space = play   \xc2\xb7   Esc = clear")
             : String::fromUTF8 ("HISTORY:  click = start point   \xc2\xb7   drag = select   \xc2\xb7   double-click = bar   \xc2\xb7   wheel = zoom   \xc2\xb7   Esc = clear"),
-                    R (16, 700, 948, 22), Justification::centredLeft, true);
+                    R (16, 700, 1268, 22), Justification::centredLeft, true);
     }
 }
 

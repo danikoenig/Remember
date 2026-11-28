@@ -140,7 +140,7 @@ private:
     void doPlay();
     bool handleKey (const juce::KeyPress&);
 
-    static constexpr float designW = 980.0f, designH = 730.0f;
+    static constexpr float designW = 1300.0f, designH = 731.0f;
     float frameWidth() const noexcept { return 4.0f * scale; }
 
     RememberProcessor& processor;

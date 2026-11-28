@@ -72,8 +72,8 @@ int main (int argc, char** argv)
     if (getenv ("LOOPDOT")) proc.setProp (PropID::form, "Loop");
     if (getenv ("AUTOALIGN")) proc.setProp (PropID::autoAlign, getenv ("AUTOALIGN"));
     std::unique_ptr<AudioProcessorEditor> ed (proc.createEditor());
-    const int snapW = getenv ("SNAP_W") ? atoi (getenv ("SNAP_W")) : 980;   // Breite, Hoehe folgt dem Seitenverhaeltnis (fuer die Webseite)
-    ed->setSize (snapW, (int) std::lround (snapW * 730.0 / 980.0));
+    const int snapW = getenv ("SNAP_W") ? atoi (getenv ("SNAP_W")) : 1300;   // Breite, Hoehe folgt dem Seitenverhaeltnis (fuer die Webseite)
+    ed->setSize (snapW, (int) std::lround (snapW * 731.0 / 1300.0));
     MessageManager::getInstance()->runDispatchLoopUntil (300);
 
     // Button "bars" druecken: letzte vollstaendige Takte (ohne Startpunkt)
