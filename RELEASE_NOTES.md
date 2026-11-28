@@ -1,5 +1,8 @@
 Always-on audio recorder for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### v1.7.1
+- Manuals (EN and DE) show the new 16:9 window
+
 ### v1.7.0
 - **New 16:9 window** (1300 x 731): the waveforms are wider, the button rows spread across the width. Resizable, proportions stay fixed
 
