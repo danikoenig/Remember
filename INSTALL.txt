@@ -26,26 +26,14 @@ WAY A - INSTALLER (no Terminal needed)
 
 1. Download "Remember-Installer.pkg".
 
-2. Double-click it.
-   macOS will show a message like "Remember-Installer.pkg Not Opened"
-   or "cannot be opened because Apple cannot check it".
-   This is normal: the plugin is free and not sold through Apple.
-   Click "Done" (or "OK"). Do NOT click "Move to Trash".
+2. Double-click it. The installer opens. (If macOS asks whether you
+   really want to open it, click "Open".)
 
-3. Allow it once:
-   - Click the Apple logo (top left) > "System Settings".
-   - Click "Privacy & Security" in the left sidebar.
-   - Scroll down to the "Security" section. You'll see:
-     "Remember-Installer.pkg was blocked ..."
-   - Click "Open Anyway" and enter your Mac password.
-   - Click "Open" if macOS asks again.
+3. Click "Continue" and "Install", and enter your Mac password when asked.
 
-4. The installer opens. Click "Continue" and "Install", and enter your
-   Mac password when asked.
+4. Restart your DAW and rescan plugins (see "Open your DAW" below).
 
-5. Restart your DAW and rescan plugins (see "Open your DAW" below).
-
-Done. You only need step 3 once.
+Done.
 
 
 ----------------------------------------------------------------
@@ -87,8 +75,7 @@ What the commands do:
   (Audio Unit for Logic/GarageBand) in your Downloads and copy them into
   your plugin folders.
 - Line 4 removes the macOS "downloaded from the internet" block.
-  Without this, macOS will refuse to load the plugin, because it is
-  not sold through Apple.
+  Without this, macOS may block the plugin the first time it is loaded.
 
 If macOS asks whether "Terminal" may access your "Downloads" folder,
 click "OK" / "Allow".
@@ -132,10 +119,6 @@ Bar and beat markers need a host that sends its position (Bitwig, Ableton Live, 
 
 
 TROUBLESHOOTING
-- No "Open Anyway" button in Privacy & Security (Way A):
-  Double-click the installer again first, then check System Settings
-  right away. The button only shows for about an hour after the attempt.
-
 - "No such file or directory" (Way B):
   "Remember.vst3" is not in your Downloads folder (or the ZIP is not
   unzipped yet). Unzip it there and paste the commands again.
@@ -191,26 +174,15 @@ WEG A - INSTALLER (ohne Terminal)
 
 1. Lade "Remember-Installer.pkg" herunter.
 
-2. Doppelklick darauf.
-   macOS zeigt eine Meldung wie "Remember-Installer.pkg wurde nicht
-   geöffnet" oder "kann nicht geöffnet werden, da Apple es nicht prüfen kann".
-   Das ist normal: Das Plugin ist gratis und wird nicht über Apple vertrieben.
-   Klick auf "Fertig" (oder "OK"). NICHT auf "In den Papierkorb legen".
+2. Doppelklick darauf. Der Installer öffnet sich. (Falls macOS fragt, ob du
+   ihn wirklich öffnen willst, klick auf "Öffnen".)
 
-3. Einmal erlauben:
-   - Klick oben links auf das Apple-Logo > "Systemeinstellungen".
-   - Klick links auf "Datenschutz & Sicherheit".
-   - Scroll runter zum Bereich "Sicherheit". Dort steht:
-     "Remember-Installer.pkg wurde blockiert ..."
-   - Klick auf "Dennoch öffnen" und gib dein Mac-Passwort ein.
-   - Falls macOS nochmals fragt: "Öffnen" klicken.
+3. Klick auf "Fortfahren" und "Installieren" und gib dein Mac-Passwort ein,
+   wenn danach gefragt wird.
 
-4. Der Installer öffnet sich. Klick auf "Fortfahren" und "Installieren"
-   und gib dein Mac-Passwort ein, wenn danach gefragt wird.
+4. DAW neu starten und Plugins neu scannen (siehe "DAW öffnen" unten).
 
-5. DAW neu starten und Plugins neu scannen (siehe "DAW öffnen" unten).
-
-Fertig. Schritt 3 brauchst du nur einmal.
+Fertig.
 
 
 ----------------------------------------------------------------
@@ -252,8 +224,7 @@ Was die Befehle machen:
   (Audio Unit für Logic/GarageBand) in deinen Downloads und kopieren sie
   in deine Plugin-Ordner.
 - Zeile 4 entfernt die macOS-Sperre für Dateien aus dem Internet.
-  Ohne diesen Schritt lädt macOS das Plugin nicht, weil es nicht
-  über Apple vertrieben wird.
+  Ohne diesen Schritt kann macOS das Plugin beim ersten Laden blockieren.
 
 Falls macOS fragt, ob "Terminal" auf den Ordner "Downloads" zugreifen
 darf, klick auf "OK" / "Erlauben".
@@ -298,11 +269,6 @@ Takt- und Beat-Marker brauchen einen Host, der seine Position sendet (Bitwig, Ab
 
 
 PROBLEME
-- Kein Button "Dennoch öffnen" unter Datenschutz & Sicherheit (Weg A):
-  Zuerst nochmals Doppelklick auf den Installer, dann sofort in den
-  Systemeinstellungen nachschauen. Der Button erscheint nur etwa eine
-  Stunde lang nach dem Versuch.
-
 - "No such file or directory" (Weg B):
   "Remember.vst3" liegt nicht im Downloads-Ordner (oder das ZIP ist
   noch nicht entpackt). Entpacke es dort und füge die Befehle nochmals ein.

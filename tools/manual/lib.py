@@ -222,12 +222,10 @@ def main(C):
 def install_text(lang, file, repo, what):
     if lang == "en":
         return ("Download <b>%s-Installer.pkg</b> from github.com/danikoenig/%s/releases and double-click it. "
-                "macOS blocks it the first time: System Settings &gt; Privacy &amp; Security &gt; <i>Open Anyway</i>. "
                 "The installer puts %s into the VST3, Components (Audio Unit) and CLAP folders and also installs the standalone app where there is one. "
                 "Restart the DAW and rescan the plugins. To remove everything, use %s-Uninstaller.pkg. "
                 "Requirements: Apple Silicon Mac (M1 or newer), macOS 11 or newer." % (file, repo, what, file))
     return ("Lade <b>%s-Installer.pkg</b> von github.com/danikoenig/%s/releases und doppelklicke es. "
-            "macOS blockiert es beim ersten Mal: Systemeinstellungen &gt; Datenschutz &amp; Sicherheit &gt; <i>Dennoch öffnen</i>. "
             "Der Installer legt %s in die Ordner VST3, Components (Audio Unit) und CLAP und installiert, wo es sie gibt, auch die Standalone-App. "
             "DAW neu starten und Plugins neu scannen. Entfernen: %s-Uninstaller.pkg. "
             "Voraussetzungen: Mac mit Apple Silicon (M1 oder neuer), macOS 11 oder neuer." % (file, repo, what, file))
