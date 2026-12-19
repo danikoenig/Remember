@@ -1,4 +1,5 @@
 #include "Export.h"
+#include <cmath>
 
 using namespace juce;
 
@@ -56,8 +57,10 @@ namespace RememberExport
         return File::getSpecialLocation (File::userMusicDirectory).getChildFile ("Remember");
     }
 
-    String writeWav (const RememberDSP::Storage& st, int64_t start, int64_t len, double sampleRate, const File& file)
+    String writeWav (const RememberDSP::Storage& st, int64_t start, int64_t len, double sampleRate, const File& file, float* peakOut)
     {
+        float peak = 0.0f;
+        if (peakOut != nullptr) *peakOut = 0.0f;
         if (len <= 0) return "Nothing selected";
         if (! file.getParentDirectory().createDirectory()) return "Cannot create folder";
 
@@ -85,6 +88,8 @@ namespace RememberExport
                 file.deleteFile();
                 return "Selection is no longer in the history";
             }
+            for (int c = 0; c < st.numCh; ++c)
+                for (int i = 0; i < n; ++i) peak = jmax (peak, std::fabs (buf[(size_t) c][(size_t) i]));
             if (! writer->writeFromFloatArrays (ptr.data(), st.numCh, n))
             {
                 writer.reset();
@@ -93,11 +98,13 @@ namespace RememberExport
             }
         }
         writer.reset();
+        if (peakOut != nullptr) *peakOut = peak;
         return {};
     }
 
-    String writeClipWav (const RememberClip::Clip& clip, const File& file)
+    String writeClipWav (const RememberClip::Clip& clip, const File& file, float* peakOut)
     {
+        if (peakOut != nullptr) *peakOut = 0.0f;
         if (clip.empty()) return "The editor is empty";
         if (! file.getParentDirectory().createDirectory()) return "Cannot create folder";
 
@@ -113,9 +120,18 @@ namespace RememberExport
 
         std::vector<const float*> ptr;
         for (const auto& c : clip.ch) ptr.push_back (c.data());
+        float peak = 0.0f;
+        for (const auto& c : clip.ch) for (float v : c) peak = jmax (peak, std::fabs (v));
         const bool ok = writer->writeFromFloatArrays (ptr.data(), clip.numChannels(), (int) clip.length());
         writer.reset();
         if (! ok) { file.deleteFile(); return "Write error (disk full?)"; }
+        if (peakOut != nullptr) *peakOut = peak;
         return {};
+    }
+
+    String clipWarning (float peak)
+    {
+        if (bitDepth() >= 32 || ! (peak > 1.0f)) return {};
+        return "   CLIPPED: peaks +" + String (20.0f * std::log10 (peak), 1) + " dBFS cut at " + String (bitDepth()) + " bit. Use 32 bit float to keep them";
     }
 }

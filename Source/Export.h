@@ -26,7 +26,10 @@ namespace RememberExport
     int& takeDigits();
 
     // Schreibt [start, start+len) als WAV (bitDepth()). Leerer String = ok, sonst Fehlertext
-    juce::String writeWav (const RememberDSP::Storage&, int64_t start, int64_t len, double sampleRate, const juce::File& file);
+    juce::String writeWav (const RememberDSP::Storage&, int64_t start, int64_t len, double sampleRate, const juce::File& file, float* peakOut = nullptr);
     // Schreibt den bearbeiteten Editor-Clip (mit allen Aenderungen) als WAV (bitDepth())
-    juce::String writeClipWav (const RememberClip::Clip&, const juce::File& file);
+    juce::String writeClipWav (const RememberClip::Clip&, const juce::File& file, float* peakOut = nullptr);
+
+    // Warntext, wenn die Spitze ueber 0 dBFS lag und die Bittiefe 16/24 ist (dort wird hart abgeschnitten). Sonst leer
+    juce::String clipWarning (float peak);
 }

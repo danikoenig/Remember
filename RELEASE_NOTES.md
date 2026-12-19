@@ -1,5 +1,8 @@
 Always-on audio recorder for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### v1.7.2
+- **Clipping warning:** when an export (16 or 24 bit) contains peaks above 0 dBFS, the status line now says so ("CLIPPED: peaks +x dBFS cut at 24 bit"). Those peaks are cut off in the WAV; use 32 bit float in the settings to keep them. Nothing about the audio itself changed
+
 ### v1.7.1
 - Manuals (EN and DE) show the new 16:9 window
 

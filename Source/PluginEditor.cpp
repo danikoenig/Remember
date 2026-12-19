@@ -284,8 +284,9 @@ void RememberEditor::saveHistory()
     const auto folder = currentFolder();
     const auto file = folder.getChildFile (RememberExport::fileName (stem, RememberExport::nextTake (folder, stem)));
     const auto sh = view.exportShift (s, e);
-    const auto err = RememberExport::writeWav (*st, s + sh, e - s, processor.getEngine().getSampleRate(), file);
-    setStatus (err.isEmpty() ? "Saved  " + file.getFileName() + shiftNote (sh) : err);
+    float pk = 0.0f;
+    const auto err = RememberExport::writeWav (*st, s + sh, e - s, processor.getEngine().getSampleRate(), file, &pk);
+    setStatus (err.isEmpty() ? "Saved  " + file.getFileName() + shiftNote (sh) + RememberExport::clipWarning (pk) : err);
     refreshInfo();
 }
 
@@ -302,9 +303,10 @@ File RememberEditor::prepareHistoryDrag()
     const auto tmp = File::getSpecialLocation (File::tempDirectory).getChildFile ("Remember");
     const auto file = tmp.getChildFile (RememberExport::fileName (stem, RememberExport::nextTake (currentFolder(), stem)));
     const auto sh = view.exportShift (s, e);
-    const auto err = RememberExport::writeWav (*st, s + sh, e - s, processor.getEngine().getSampleRate(), file);
+    float pk = 0.0f;
+    const auto err = RememberExport::writeWav (*st, s + sh, e - s, processor.getEngine().getSampleRate(), file, &pk);
     if (err.isNotEmpty()) { setStatus (err); return {}; }
-    if (sh != 0) setStatus ("Dragging" + shiftNote (sh));
+    if (sh != 0 || RememberExport::clipWarning (pk).isNotEmpty()) setStatus ("Dragging" + shiftNote (sh) + RememberExport::clipWarning (pk));
     return file;
 }
 
@@ -314,8 +316,9 @@ void RememberEditor::saveClip()
     const auto stem = RememberExport::buildStem (currentMeta (S().clip.bpm));
     const auto folder = currentFolder();
     const auto file = folder.getChildFile (RememberExport::fileName (stem, RememberExport::nextTake (folder, stem)));
-    const auto err = RememberExport::writeClipWav (S().clip, file);
-    setStatus (err.isEmpty() ? "Saved  " + file.getFileName() : err);
+    float pk = 0.0f;
+    const auto err = RememberExport::writeClipWav (S().clip, file, &pk);
+    setStatus (err.isEmpty() ? "Saved  " + file.getFileName() + RememberExport::clipWarning (pk) : err);
     refreshInfo();
 }
 
@@ -325,8 +328,10 @@ File RememberEditor::prepareClipDrag()
     const auto stem = RememberExport::buildStem (currentMeta (S().clip.bpm));
     const auto tmp = File::getSpecialLocation (File::tempDirectory).getChildFile ("Remember");
     const auto file = tmp.getChildFile (RememberExport::fileName (stem, RememberExport::nextTake (currentFolder(), stem)));
-    const auto err = RememberExport::writeClipWav (S().clip, file);
+    float pk = 0.0f;
+    const auto err = RememberExport::writeClipWav (S().clip, file, &pk);
     if (err.isNotEmpty()) { setStatus (err); return {}; }
+    if (RememberExport::clipWarning (pk).isNotEmpty()) setStatus ("Dragging" + RememberExport::clipWarning (pk));
     return file;
 }
 
