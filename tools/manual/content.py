@@ -33,6 +33,7 @@ CONTENT = {
     ("FIT", "Shows the whole history (key F)."),
     ("Waveform", "Click = start point (green). Drag = select. Double-click = select a bar. Mouse wheel = zoom, Shift + wheel = scroll. Esc clears the selection."),
     ("Bar and beat lines", "Taken from the host transport: play start, bars and beats follow the tempo of the DAW. A label shows the length of the selection in bars and seconds."),
+    ("PLAY", "Plays the selection straight from the history, through the plugin output (also with the Space bar). Without a selection it plays from the green start point, up to 60 seconds. With LOOP on it repeats. Recording continues in the background."),
     ("SAVE / DRAG WAV", "Write the selection as WAV into the export folder, or drag it as a file. The history is not changed."),
   ]),
   ("#4d8dff", "EDITOR TOOLBAR", [
@@ -47,7 +48,7 @@ CONTENT = {
   ]),
   ("#e0a800", "EDITOR AND EXPORT (bottom)", [
     ("Editor waveform", "Same mouse controls as the history. Right-click for Copy, Cut, Paste, Delete selection and Crop to selection. The Delete key removes the selection."),
-    ("PLAY", "Plays the editor clip through the plugin output (Space). Starts at the green marker."),
+    ("PLAY", "Plays the editor clip through the plugin output. Starts at the green marker. The Space bar plays the area you clicked last, history or editor."),
     ("LOOP", "Loops the playback."),
     ("CLEAR", "Empties the editor. Undo brings it back."),
     ("NAME", "The file name (project name). BPM, key and take number are added automatically."),
@@ -114,6 +115,7 @@ CONTENT = {
     ("FIT", "Zeigt den ganzen Verlauf (Taste F)."),
     ("Wellenform", "Klick = Startpunkt (grün). Ziehen = auswählen. Doppelklick = einen Takt wählen. Mausrad = zoomen, Shift + Rad = scrollen. Esc löscht die Auswahl."),
     ("Takt- und Beat-Linien", "Kommen vom Host-Transport: Play-Start, Takte und Beats folgen dem Tempo der DAW. Ein Feld zeigt die Länge der Auswahl in Takten und Sekunden."),
+    ("PLAY", "Spielt die Auswahl direkt aus dem Verlauf über den Ausgang des Plugins (auch mit der Leertaste). Ohne Auswahl ab dem grünen Startpunkt, bis zu 60 Sekunden. Mit LOOP wird wiederholt. Die Aufnahme läuft im Hintergrund weiter."),
     ("SAVE / DRAG WAV", "Schreiben die Auswahl als WAV in den Export-Ordner oder ziehen sie als Datei. Der Verlauf bleibt unverändert."),
   ]),
   ("#4d8dff", "EDITOR-LEISTE", [
@@ -128,7 +130,7 @@ CONTENT = {
   ]),
   ("#e0a800", "EDITOR UND EXPORT (unten)", [
     ("Editor-Wellenform", "Gleiche Mausbedienung wie im Verlauf. Rechtsklick für Copy, Cut, Paste, Delete selection und Crop to selection. Die Entf-Taste löscht die Auswahl."),
-    ("PLAY", "Spielt den Editor-Clip über den Ausgang des Plugins (Leertaste). Startet beim grünen Marker."),
+    ("PLAY", "Spielt den Editor-Clip über den Ausgang des Plugins. Startet beim grünen Marker. Die Leertaste spielt den Bereich, in den du zuletzt geklickt hast, Verlauf oder Editor."),
     ("LOOP", "Wiederholt die Wiedergabe."),
     ("CLEAR", "Leert den Editor. Mit Undo kommt er zurück."),
     ("NAME", "Der Dateiname (Projektname). BPM, Tonart und Take-Nummer kommen automatisch dazu."),

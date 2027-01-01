@@ -19,7 +19,7 @@ ClipView::ClipView (RememberProcessor& p) : processor (p)
 
 void ClipView::timerCallback()
 {
-    const bool playing = processor.getAudition().isPlaying();
+    const bool playing = processor.isPlayingClip();
     if (playing || wasPlaying) repaint();
     wasPlaying = playing;
 }
@@ -365,7 +365,7 @@ void ClipView::paint (Graphics& g)
         t.addTriangle (x - 5.0f, 2.0f, x + 5.0f, 2.0f, x, 11.0f);
         g.fillPath (t);
     }
-    if (processor.getAudition().isPlaying())
+    if (processor.isPlayingClip())
     {
         const float x = xFor ((double) processor.getAudition().position());
         g.setColour (T.text);

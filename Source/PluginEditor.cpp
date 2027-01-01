@@ -21,13 +21,13 @@ RememberEditor::RememberEditor (RememberProcessor& p)
     addAndMakeVisible (view);
     addAndMakeVisible (clipView);
     clipView.setSnapMode (getChoice (ParamID::snap));
-    clipView.onChanged = [this] { refreshInfo(); };
+    clipView.onChanged = [this] { spaceForHistory = false; refreshInfo(); };
     clipView.onKey = [this] (const KeyPress& k) { return handleKey (k); };
     view.setSnapMode (getChoice (ParamID::snap));
     view.setHold (processor.apvts.getRawParameterValue (ParamID::hold)->load() > 0.5f);
 
     for (Button* b : std::initializer_list<Button*> { &histBtn, &snapBtn, &holdBtn, &liveBtn, &fitBtn, &bar1, &bar2, &bar4, &bar8, &bar16,
-                                                       &keyBtn, &nameLoopBtn, &menuBtn, &toEditorBtn, &saveHistBtn, &dragHistBtn,
+                                                       &keyBtn, &nameLoopBtn, &menuBtn, &toEditorBtn, &playHistBtn, &saveHistBtn, &dragHistBtn,
                                                        &trimBtn, &reverseBtn, &fadeInBtn, &fadeOutBtn, &normBtn, &clearBtn, &undoBtn, &redoBtn, &playBtn, &loopBtn, &wrapBtn, &importBtn, &saveClipBtn, &dragClipBtn })
         addAndMakeVisible (b);
     loopBtn.setClickingTogglesState (true);
@@ -40,6 +40,7 @@ RememberEditor::RememberEditor (RememberProcessor& p)
     fitBtn.setTooltip ("Show the whole history (F)");
     bar1.setTooltip ("Select 1 bar from the start point (without a start point: the last complete bar)");
     bar2.setTooltip ("Select 2 bars"); bar4.setTooltip ("Select 4 bars"); bar8.setTooltip ("Select 8 bars"); bar16.setTooltip ("Select 16 bars");
+    playHistBtn.setTooltip ("Listen to the history selection through the plugin output (Space). Without a selection: from the start point. LOOP repeats it");
     saveHistBtn.setTooltip ("Write the history selection as WAV into the export folder");
     dragHistBtn.setTooltip ("Drag the history selection as a WAV file into your DAW or the Finder");
     toEditorBtn.setTooltip ("Copy the history selection into the editor below");
@@ -112,6 +113,7 @@ RememberEditor::RememberEditor (RememberProcessor& p)
     RememberExport::takeDigits() = jlimit (2, 4, processor.getProp (PropID::takeDigits, "2").getIntValue());
     applyTooltipSetting();
     syncGridShift();
+    playHistBtn.onClick = [this] { doPlayHistory(); };
     saveHistBtn.onClick = [this] { saveHistory(); };
     dragHistBtn.prepareFile = [this] { return prepareHistoryDrag(); };
     saveClipBtn.onClick = [this] { saveClip(); };
@@ -133,7 +135,8 @@ RememberEditor::RememberEditor (RememberProcessor& p)
     loopBtn.onClick = [this] { processor.getAudition().setLoop (loopBtn.getToggleState()); };
     processor.getAudition().setLoop (false);
 
-    view.onChanged = [this] { refreshInfo(); };
+    view.onChanged = [this] { spaceForHistory = view.hasSelection() || view.hasStartMarker(); refreshInfo(); };
+    view.onKey = [this] (const KeyPress& k) { return handleKey (k); };
 
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) designW / (double) designH);
@@ -827,8 +830,9 @@ void RememberEditor::doClear()
 void RememberEditor::doPlay()
 {
     auto& a = processor.getAudition();
-    if (a.isPlaying()) { a.stop(); return; }
-    if (! needClip()) return;
+    const bool wasClip = processor.isPlayingClip();
+    if (a.isPlaying()) a.stop();
+    if (wasClip || ! needClip()) return;
     RememberClip::Range r;
     int64_t start;
     if (clipView.getSelection (r)) start = clipView.getMarker() >= r.a && clipView.getMarker() < r.b ? clipView.getMarker() : r.a;
@@ -839,6 +843,21 @@ void RememberEditor::doPlay()
     }
     processor.publishClip();
     a.play (start, r.a, r.b, loopBtn.getToggleState());
+}
+
+void RememberEditor::doPlayHistory()
+{
+    const bool wasHistory = processor.isPlayingHistory();
+    processor.getAudition().stop();
+    if (wasHistory) return;
+    RememberClip::Channels ch;
+    int64_t start = 0;
+    if (! view.grabPreview (ch, start))
+    {
+        setStatus ("Click or drag in the history first, then press PLAY or the space bar");
+        return;
+    }
+    processor.playHistory (std::move (ch), start, loopBtn.getToggleState());
 }
 
 bool RememberEditor::handleKey (const KeyPress& k)
@@ -853,7 +872,7 @@ bool RememberEditor::handleKey (const KeyPress& k)
     if (cmd && (code == 'Z' || code == 'z')) { if (m.isShiftDown()) doRedo(); else doUndo(); return true; }
     if (cmd && (code == 'A' || code == 'a')) { if (S().hasClip()) clipView.setSelection (0, S().clip.length()); return true; }
     if (code == KeyPress::deleteKey || code == KeyPress::backspaceKey) { doDelete(); return true; }
-    if (code == KeyPress::spaceKey) { doPlay(); return true; }
+    if (code == KeyPress::spaceKey) { if (spaceForHistory) doPlayHistory(); else doPlay(); return true; }
     juce::ignoreUnused (c);
     return false;
 }
@@ -877,13 +896,18 @@ void RememberEditor::timerCallback()
     if (overEditor != hintEditor) { hintEditor = overEditor; repaint (R (0, 696, designW, 30)); }
     const bool sel = view.hasSelection();
     const bool clip = S().hasClip(), csel = clipView.hasSelection();
-    const bool playing = processor.getAudition().isPlaying();
+    const bool playing = processor.isPlayingClip(), playingHist = processor.isPlayingHistory();
+    view.setPlayhead (processor.historyPlayPosition());
+    playHistBtn.setEnabled (sel || view.hasStartMarker() || playingHist);
+    playHistBtn.setButtonText (playingHist ? "STOP" : "PLAY");
+    playHistBtn.getProperties().set ("active", playingHist);
     saveHistBtn.getProperties().set ("active", sel);
     saveHistBtn.setEnabled (sel);
     dragHistBtn.setEnabled (sel);
     toEditorBtn.setEnabled (sel);
     toEditorBtn.getProperties().set ("active", sel);
-        for (Button* b : std::initializer_list<Button*> { &trimBtn, &reverseBtn, &fadeInBtn, &fadeOutBtn, &normBtn, &clearBtn, &playBtn, &loopBtn }) b->setEnabled (clip);
+        for (Button* b : std::initializer_list<Button*> { &trimBtn, &reverseBtn, &fadeInBtn, &fadeOutBtn, &normBtn, &clearBtn, &playBtn }) b->setEnabled (clip);
+    loopBtn.setEnabled (clip || playHistBtn.isEnabled());   // gilt fuer Editor und Verlauf
     wrapBtn.setEnabled (csel);
     undoBtn.setEnabled (S().canUndo());
     redoBtn.setEnabled (S().canRedo());
@@ -893,7 +917,7 @@ void RememberEditor::timerCallback()
     playBtn.setButtonText (playing ? "STOP" : "PLAY");
     playBtn.getProperties().set ("active", playing);
     loopBtn.getProperties().set ("active", loopBtn.getToggleState());
-    for (Component* b : std::initializer_list<Component*> { &histBtn, &snapBtn, &holdBtn, &liveBtn, &saveHistBtn, &dragHistBtn, &toEditorBtn,
+    for (Component* b : std::initializer_list<Component*> { &histBtn, &snapBtn, &holdBtn, &liveBtn, &playHistBtn, &saveHistBtn, &dragHistBtn, &toEditorBtn,
                                                             &trimBtn, &reverseBtn, &fadeInBtn, &fadeOutBtn, &normBtn, &clearBtn, &undoBtn, &redoBtn, &playBtn, &loopBtn, &wrapBtn, &importBtn, &saveClipBtn, &dragClipBtn, &keyBtn }) b->repaint();
 
     if (++infoTick % 8 == 0) refreshInfo();
@@ -927,6 +951,7 @@ void RememberEditor::resized()
     auto colX = [&] (int i) { return 16.0f + (float) i * (cw + gap); };
     auto span = [&] (int n) { return cw * (float) n + gap * (float) (n - 1); };
 
+    playHistBtn.setBounds (R (colX (7), 352, cw, 40));
     saveHistBtn.setBounds (R (colX (8), 352, cw, 40));
     dragHistBtn.setBounds (R (colX (9), 352, cw, 40));
 
@@ -1023,7 +1048,7 @@ void RememberEditor::paint (Graphics& g)
         g.setFont (Font (rememberFont (11.5f * scale)));
         g.drawText (hintEditor
             ? String::fromUTF8 ("EDITOR:  click = marker (play and paste position)   \xc2\xb7   drag = select   \xc2\xb7   double-click = bar   \xc2\xb7   right click = copy, cut, paste   \xc2\xb7   Space = play   \xc2\xb7   Esc = clear")
-            : String::fromUTF8 ("HISTORY:  click = start point   \xc2\xb7   drag = select   \xc2\xb7   double-click = bar   \xc2\xb7   wheel = zoom   \xc2\xb7   Esc = clear"),
+            : String::fromUTF8 ("HISTORY:  click = start point   \xc2\xb7   drag = select   \xc2\xb7   double-click = bar   \xc2\xb7   wheel = zoom   \xc2\xb7   Space = play   \xc2\xb7   Esc = clear"),
                     R (16, 700, 1268, 22), Justification::centredLeft, true);
     }
 }

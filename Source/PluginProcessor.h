@@ -65,6 +65,11 @@ public:
     RememberAudition::Player& getAudition() { return audition; }
     // Nach jeder Aenderung des Editor-Clips aufrufen: gibt eine Kopie an den Audio-Thread zum Vorhoeren
     void publishClip();
+    // Vorhoeren aus dem Verlauf, ohne Umweg ueber den Editor. start = Position in der Aufnahme
+    void playHistory (RememberClip::Channels&& ch, int64_t start, bool loop);
+    bool isPlayingHistory() const { return historyStart >= 0 && audition.isPlaying(); }
+    bool isPlayingClip() const    { return historyStart < 0 && audition.isPlaying(); }
+    int64_t historyPlayPosition() const { return isPlayingHistory() ? historyStart + audition.position() : -1; }
     juce::AudioProcessorValueTreeState apvts;
 
     static double historySecondsFor (int index);
@@ -79,6 +84,7 @@ private:
     RememberDSP::Engine engine;
     RememberClip::Session session;          // Editor-Clip: bleibt erhalten, auch wenn das Fenster geschlossen wird
     RememberAudition::Player audition;
+    int64_t historyStart = -1;              // >= 0: der Player hat Material aus dem Verlauf (nur Oberflaeche)
     std::atomic<float>* pHistory = nullptr;
     double sampleRate = 48000.0;
 

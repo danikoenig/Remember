@@ -181,6 +181,35 @@ bool HistoryView::grabClip (RememberClip::Clip& out) const
     return true;
 }
 
+bool HistoryView::grabPreview (RememberClip::Channels& out, int64_t& start) const
+{
+    auto st = engine.storage();
+    if (st == nullptr) return false;
+    int64_t s, e;
+    if (getSelection (s, e))
+    {
+        // Genau das, was SAVE und DRAG WAV schreiben (samt Ausrichtung auf den ersten Schlag)
+        const int64_t sh = exportShift (s, e);
+        s += sh;
+        e += sh;
+    }
+    else if (startMarker >= 0)
+    {
+        s = std::max (startMarker, st->oldestValid());
+        e = std::min (st->writtenNow(), s + (int64_t) (60.0 * engine.getSampleRate()));
+    }
+    else return false;
+    if (e <= s) return false;
+
+    RememberClip::Channels ch ((size_t) st->numCh, std::vector<float> ((size_t) (e - s)));
+    std::vector<float*> ptr;
+    for (auto& v : ch) ptr.push_back (v.data());
+    if (! st->copyRange (s, e - s, ptr.data(), st->numCh)) return false;
+    out = std::move (ch);
+    start = s;
+    return true;
+}
+
 bool HistoryView::getSelectionBars (double& bars) const
 {
     int64_t s, e;
@@ -385,7 +414,7 @@ bool HistoryView::keyPressed (const KeyPress& k)
         repaint();
         return true;
     }
-    return false;
+    return onKey && onKey (k);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -541,6 +570,12 @@ void HistoryView::paint (Graphics& g)
         g.setColour (T.start);
         g.fillRect (Rectangle<float> (std::floor (x) - 0.5f, rulerH - 6.0f, 2.0f, wa.getBottom() - rulerH + 6.0f));
         flag (x, T.start, true);
+    }
+
+    if (playhead >= 0)
+    {
+        g.setColour (T.text);
+        g.fillRect (Rectangle<float> (std::floor (xFor (playhead)), rulerH - 6.0f, 1.5f, wa.getBottom() - rulerH + 6.0f));
     }
 
     // --- Zeitachse unten (Sekunden vor "jetzt")

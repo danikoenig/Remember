@@ -138,6 +138,8 @@ private:
     void showKeyMenu();
     void doClear();
     void doPlay();
+    void doPlayHistory();
+    bool spaceForHistory = false;          // Leertaste spielt den Bereich, in dem zuletzt geklickt wurde
     bool handleKey (const juce::KeyPress&);
 
     static constexpr float designW = 1300.0f, designH = 731.0f;
@@ -152,6 +154,7 @@ private:
     juce::TextButton histBtn, snapBtn, holdBtn { "HOLD" }, liveBtn { "LIVE" }, fitBtn { "FIT" };
     juce::TextButton bar1 { "1" }, bar2 { "2" }, bar4 { "4" }, bar8 { "8" }, bar16 { "16" };
     juce::TextButton toEditorBtn { "TO EDITOR" };
+    juce::TextButton playHistBtn { "PLAY" };
     juce::TextButton saveHistBtn { "SAVE" };
     DragButton dragHistBtn { "DRAG WAV" };
 

@@ -23,6 +23,7 @@ public:
     void selectBars (int bars);            // ab Startpunkt, sonst die letzten vollstaendigen Takte
     void zoomFit();
     bool hasSelection() const { return selA >= 0 && selB >= 0 && selA != selB; }
+    bool hasStartMarker() const { return startMarker >= 0; }
     // normalisiert (start < end), true wenn eine gueltige Auswahl da ist
     bool getSelection (int64_t& start, int64_t& end) const;
     // Tempo und Taktlaenge am Beginn der Auswahl (false = Host liefert nichts)
@@ -36,6 +37,12 @@ public:
     int64_t lastExportShift() const { return lastShift; }
     // Laenge der Auswahl in Takten (false = unbekannt)
     bool getSelectionBars (double& bars) const;
+    // Zum Vorhoeren: die Auswahl, sonst bis zu 60 s ab dem Startpunkt. start = Position in der Aufnahme
+    bool grabPreview (RememberClip::Channels& out, int64_t& start) const;
+    // Abspielposition beim Vorhoeren (-1 = aus)
+    void setPlayhead (int64_t sample) { if (sample != playhead) { playhead = sample; repaint(); } }
+    // Taste, die nicht zur Ansicht gehoert (Leertaste usw.)
+    std::function<bool (const juce::KeyPress&)> onKey;
 
     std::function<void()> onChanged;       // Auswahl, Startpunkt oder Ansicht geaendert
 
@@ -70,7 +77,7 @@ private:
     bool hold = false, hovering = false;
 
     int64_t viewStart = 0, viewSpan = 0;
-    int64_t selA = -1, selB = -1, startMarker = -1;
+    int64_t selA = -1, selB = -1, startMarker = -1, playhead = -1;
     enum Drag { None, NewSel, EdgeA, EdgeB } dragging = None;
     float downX = 0.0f;
     bool moved = false;

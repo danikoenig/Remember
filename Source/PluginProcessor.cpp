@@ -83,7 +83,23 @@ void RememberProcessor::publishClip()
     auto d = std::make_shared<RememberAudition::Data>();
     d->sampleRate = session.clip.sampleRate;
     d->ch = session.clip.ch;
+    if (historyStart >= 0)
+    {
+        audition.stop();          // lief noch der Verlauf: nicht im Editor-Clip weiterspielen
+        historyStart = -1;
+    }
     audition.publish (std::move (d));
+}
+
+void RememberProcessor::playHistory (RememberClip::Channels&& ch, int64_t start, bool loop)
+{
+    auto d = std::make_shared<RememberAudition::Data>();
+    d->sampleRate = engine.getSampleRate();
+    d->ch = std::move (ch);
+    const auto len = d->length();
+    historyStart = start;
+    audition.publish (std::move (d));
+    audition.play (0, 0, len, loop);
 }
 
 AudioProcessorEditor* RememberProcessor::createEditor() { return new RememberEditor (*this); }

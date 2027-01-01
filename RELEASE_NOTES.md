@@ -1,5 +1,9 @@
 Always-on audio recorder for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### v1.8.0
+- **Listen right in the history:** select a range (or just click a start point) and press the space bar or the new PLAY button. No need to copy it into the editor first. What you hear is exactly what SAVE and DRAG WAV write
+- The space bar plays the area you clicked last, history or editor. LOOP works for both
+
 ### v1.7.2
 - **Clipping warning:** when an export (16 or 24 bit) contains peaks above 0 dBFS, the status line now says so ("CLIPPED: peaks +x dBFS cut at 24 bit"). Those peaks are cut off in the WAV; use 32 bit float in the settings to keep them. Nothing about the audio itself changed
 
